@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 型号检测工具</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #000000;
+        }
+        p {
+            font-size: 16px;
+            color: #86868b;
+            margin: 5px 0;
+        }
+        .model-result {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0071e3;
+            margin: 20px 0;
+        }
+        .details {
+            font-size: 14px;
+            border-top: 1px solid #e5e5e7;
+            padding-top: 15px;
+            margin-top: 15px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>你的 iPhone 型号是：</h1>
+    <div class="model-result" id="iphone-model">正在检测中...</div>
+    
+    <div class="details">
+        <p><strong>屏幕分辨率:</strong> <span id="screen-resolution">--</span></p>
+        <p><strong>设备像素比 (DPR):</strong> <span id="dpr">--</span></p>
+        <p><strong>系统标识 (UA):</strong> <span id="ua-info" style="word-break: break-all; font-size: 12px; color: #86868b;">--</span></p>
+    </div>
+</div>
+
+<script>
+function getIphoneModel() {
+    const ua = navigator.userAgent;
+    
+    // 1. 确保是 iOS 设备（排除 iPad 和其他设备）
+    const isIphone = /iPhone/i.test(ua) && !/iPad/i.test(ua);
+    if (!isIphone) {
+        return "非 iPhone 设备";
+    }
+
+    // 获取屏幕的物理像素宽高
+    const width = window.screen.width;
+    const height = window.screen.height;
+    const dpr = window.devicePixelRatio;
+
+    // 获取逻辑分辨率（较宽的一边作为高度，较窄的一边作为宽度）
+    const w = Math.min(width, height);
+    const h = Math.max(width, height);
+
+    // 2. 根据逻辑分辨率和 DPR 进行型号匹配
+    // 数据基于历代 iPhone 的屏幕规格
+    if (w === 440 && h === 956) {
+        return dpr === 3 ? "iPhone 16 Pro Max" : "未知 iPhone";
+    }
+    if (w === 402 && h === 874) {
+        return dpr === 3 ? "iPhone 16 Pro" : "未知 iPhone";
+    }
+    if (w === 430 && h === 932) {
+        if (dpr === 3) {
+            // 16 Plus / 15 Pro Max / 15 Plus / 14 Pro Max 共享相同分辨率
+            // 无法单纯通过屏幕完全区分，这里列出可能机型
+            return "iPhone 16 Plus / 15 Pro Max / 15 Plus / 14 Pro Max";
+        }
+    }
+    if (w === 393 && h === 852) {
+        if (dpr === 3) {
+            // 16 / 15 Pro / 15 / 14 Pro 共享相同分辨率
+            return "iPhone 16 / 15 Pro / 15 / 14 Pro";
+        }
+    }
+    if (w === 428 && h === 926) {
+        return dpr === 3 ? "iPhone 14 Plus / 13 Pro Max / 12 Pro Max" : "未知 iPhone";
+    }
+    if (w === 390 && h === 844) {
+        return dpr === 3 ? "iPhone 14 / 13 Pro / 13 / 12 Pro / 12" : "未知 iPhone";
+    }
+    if (w === 375 && h === 812) {
+        if (dpr === 3) {
+            return "iPhone 13 mini / 12 mini / 11 Pro / XS / X";
+        }
+    }
+    if (w === 414 && h === 896) {
+        if (dpr === 3) return "iPhone 11 Pro Max / XS Max";
+        if (dpr === 2) return "iPhone 11 / XR";
+    }
+    if (w === 414 && h === 736) {
+        return dpr === 3 ? "iPhone 8 Plus / 7 Plus / 6s Plus / 6 Plus" : "未知 iPhone";
+    }
+    if (w === 375 && h === 667) {
+        return dpr === 2 ? "iPhone SE (第2/3代) / 8 / 7 / 6s / 6" : "未知 iPhone";
+    }
+    if (w === 320 && h === 568) {
+        return dpr === 2 ? "iPhone SE (第1代) / 5s / 5c / 5" : "未知 iPhone";
+    }
+
+    return "iPhone (具体型号未知)";
+}
+
+// 页面加载后执行检测
+window.onload = function() {
+    const model = getIphoneModel();
+    const w = Math.min(window.screen.width, window.screen.height);
+    const h = Math.max(window.screen.width, window.screen.height);
+    const dpr = window.devicePixelRatio;
+
+    document.getElementById('iphone-model').innerText = model;
+    document.getElementById('screen-resolution').innerText = `${w} x ${h}`;
+    document.getElementById('dpr').innerText = dpr;
+    document.getElementById('ua-info').innerText = navigator.userAgent;
+};
+</script>
+
+</body>
+</html>
